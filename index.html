@@ -699,12 +699,12 @@ footer{border-top:1px solid var(--border);padding:2rem 0;transition:border-color
   <div class="container">
     <div class="section-head reveal-el"><h2>Get In Touch</h2></div>
     <div class="contact-wrap reveal-el d1">
-      <form class="contact-form" onsubmit="event.preventDefault()">
+      <form class="contact-form" id="contactForm">
         <div class="form-row">
-          <div class="form-group"><label>Name</label><input type="text" placeholder="Your name"></div>
-          <div class="form-group"><label>Email</label><input type="email" placeholder="your@email.com"></div>
+          <div class="form-group"><label>Name</label><input type="text" id="cName" placeholder="Your name" required></div>
+          <div class="form-group"><label>Email</label><input type="email" id="cEmail" placeholder="your@email.com" required></div>
         </div>
-        <div class="form-group"><label>Message</label><textarea placeholder="Your message..."></textarea></div>
+        <div class="form-group"><label>Message</label><textarea id="cMsg" placeholder="Your message..." required></textarea></div>
         <button type="submit" class="form-submit">Send Message</button>
       </form>
     </div>
@@ -813,6 +813,18 @@ document.querySelectorAll(".tilt-card").forEach(card => {
     card.style.transform = "perspective(600px) rotateY(" + (x * 8) + "deg) rotateX(" + (-y * 8) + "deg)";
   });
   card.addEventListener("mouseleave", () => { card.style.transform = "perspective(600px) rotateY(0) rotateX(0)"; });
+});
+
+/* Contact form → opens mail client with filled fields */
+document.getElementById("contactForm").addEventListener("submit", function(e) {
+  e.preventDefault();
+  var name = document.getElementById("cName").value.trim();
+  var email = document.getElementById("cEmail").value.trim();
+  var msg = document.getElementById("cMsg").value.trim();
+  if (!name || !email || !msg) return;
+  var subject = encodeURIComponent("Portfolio Contact from " + name);
+  var body = encodeURIComponent("Name: " + name + "\nEmail: " + email + "\n\n" + msg);
+  window.location.href = "mailto:tushar.s.security@gmail.com?subject=" + subject + "&body=" + body;
 });
 </script>
 </body>
