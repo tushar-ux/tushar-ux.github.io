@@ -440,33 +440,16 @@ document.addEventListener('mouseleave', () => glow.classList.remove('active'));
   requestAnimationFrame(animateGlow);
 })();
 
-/* ===== Visitor counter (countapi via localStorage fallback) ===== */
+/* ===== Visitor counter ===== */
 (async () => {
   const el = document.getElementById('visitCount');
-  const storageKey = 'tushar_site_visits';
   try {
-    const res = await fetch('https://api.countapi.xyz/hit/tushar-ux.github.io/visits');
+    const res = await fetch('https://countapi.mileshilliard.com/api/v1/hit/tushar-ux-github-io');
     if (res.ok) {
       const data = await res.json();
       el.textContent = data.value.toLocaleString();
-      return;
-    }
-  } catch(e) {}
-  // Fallback: localStorage-based count (per-browser only)
-  try {
-    let count = parseInt(localStorage.getItem(storageKey) || '0', 10);
-    const lastVisit = localStorage.getItem(storageKey + '_ts');
-    const now = Date.now();
-    // Count once per session (30 min gap)
-    if (!lastVisit || now - parseInt(lastVisit, 10) > 1800000) {
-      count++;
-      localStorage.setItem(storageKey, count);
-      localStorage.setItem(storageKey + '_ts', now);
-    }
-    el.textContent = count.toLocaleString();
-  } catch(e) {
-    el.textContent = '—';
-  }
+    } else { el.textContent = '—'; }
+  } catch(e) { el.textContent = '—'; }
 })();
 
 /* ===== Photo tilt on mouse proximity ===== */
