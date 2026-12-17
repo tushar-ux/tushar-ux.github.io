@@ -175,6 +175,11 @@ footer {
   text-align: center; font-size: 0.78rem; color: var(--text-dim);
   transition: all var(--transition);
 }
+.visitor-counter {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 0.75rem; color: var(--text-dim); margin-bottom: 0.4rem;
+  opacity: 0.7;
+}
 
 /* ===== ANIMATIONS ===== */
 
@@ -279,7 +284,7 @@ footer {
   position: fixed;
   width: 220px; height: 220px;
   border-radius: 50%;
-  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 15%, transparent) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(255,255,255,0.07) 0%, transparent 70%);
   pointer-events: none;
   z-index: 9999;
   transform: translate(-50%, -50%);
@@ -287,6 +292,14 @@ footer {
   opacity: 0;
 }
 .cursor-glow.active { opacity: 1 }
+:root[data-theme="light"] .cursor-glow {
+  background: radial-gradient(circle, rgba(0,0,0,0.06) 0%, transparent 70%);
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) .cursor-glow {
+    background: radial-gradient(circle, rgba(0,0,0,0.06) 0%, transparent 70%);
+  }
+}
 
 /* Hide glow on mobile / touch */
 @media (hover: none) {
@@ -363,7 +376,11 @@ footer {
         GitHub
       </a>
     </div>
-    &copy; 2024 Tushar S &middot; Built with curiosity
+    <div class="visitor-counter" id="visitorCounter">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="opacity:0.5"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+      <span id="visitCount" style="font-variant-numeric:tabular-nums">—</span> visits
+    </div>
+    <div style="margin-top:0.6rem">&copy; 2024 Tushar S &middot; Built with curiosity</div>
   </div>
 </footer>
 
@@ -421,6 +438,35 @@ document.addEventListener('mouseleave', () => glow.classList.remove('active'));
   glow.style.left = glowX + 'px';
   glow.style.top = glowY + 'px';
   requestAnimationFrame(animateGlow);
+})();
+
+/* ===== Visitor counter (countapi via localStorage fallback) ===== */
+(async () => {
+  const el = document.getElementById('visitCount');
+  const storageKey = 'tushar_site_visits';
+  try {
+    const res = await fetch('https://api.countapi.xyz/hit/tushar-ux.github.io/visits');
+    if (res.ok) {
+      const data = await res.json();
+      el.textContent = data.value.toLocaleString();
+      return;
+    }
+  } catch(e) {}
+  // Fallback: localStorage-based count (per-browser only)
+  try {
+    let count = parseInt(localStorage.getItem(storageKey) || '0', 10);
+    const lastVisit = localStorage.getItem(storageKey + '_ts');
+    const now = Date.now();
+    // Count once per session (30 min gap)
+    if (!lastVisit || now - parseInt(lastVisit, 10) > 1800000) {
+      count++;
+      localStorage.setItem(storageKey, count);
+      localStorage.setItem(storageKey + '_ts', now);
+    }
+    el.textContent = count.toLocaleString();
+  } catch(e) {
+    el.textContent = '—';
+  }
 })();
 
 /* ===== Photo tilt on mouse proximity ===== */
